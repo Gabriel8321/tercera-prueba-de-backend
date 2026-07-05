@@ -1,0 +1,40 @@
+{% extends 'prueba/base.html' %}
+{% block titulo %}Personajes{% endblock %}
+{% block contenido %}
+<h1 class="mb-4">Personajes</h1>
+
+{% if personajes %}
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+    {% for personaje in personajes %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ personaje.nombre }}</h5>
+                    <p class="card-text text-muted">
+                        Por {{ personaje.autor.username }} · {{ personaje.fecha_creacion|date:"d/m/Y" }}
+                        {% if not personaje.publicado %}
+                            <span class="badge bg-warning text-dark ms-2">Borrador</span>
+                        {% endif %}
+                    </p>
+                    <p class="card-text">{{ personaje.datos|truncatewords:30 }}</p>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    <a href="{% url 'detalle_personaje' personaje.pk %}" class="btn btn-primary btn-sm">Leer más</a>
+                    {% if user == personaje.autor %}
+                        <a href="{% url 'editar_personaje' personaje.pk %}" class="btn btn-outline-secondary btn-sm">Editar</a>
+                        <a href="{% url 'eliminar_personaje' personaje.pk %}" class="btn btn-outline-danger btn-sm">Eliminar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        No hay personajes disponibles.
+        {% if user.is_authenticated %}
+            <a href="{% url 'crear_personaje' %}">¡Crea tu primer personaje!</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
